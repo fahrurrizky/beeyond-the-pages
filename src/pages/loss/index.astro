@@ -1,0 +1,53 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import StoriesListPage from "../story/StoriesListPage.vue";
+---
+
+<Layout title="Loss — Beeyond The Pages">
+  <!-- Page Hero -->
+  <div class="category-hero">
+    <div class="wrapper">
+      <small class="hero-label">CATEGORY / LOSS</small>
+      <h1 class="hero-title">Loss</h1>
+      <p class="hero-sub">
+        Stories about grief, letting go, and the quiet strength that comes after.
+      </p>
+    </div>
+  </div>
+
+  <!-- Stories List -->
+  <main>
+    <div class="wrapper">
+      <StoriesListPage category="Loss" accent="#475569" client:load />
+    </div>
+  </main>
+</Layout>
+
+<style>
+.category-hero {
+  padding-top: 7rem;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+.hero-label {
+  display: block;
+  font-size: 0.65rem;
+  font-family: monospace;
+  letter-spacing: 0.12em;
+  color: #475569;
+  margin-bottom: 1rem;
+}
+.hero-title {
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  line-height: 1;
+  color: #111827;
+  margin: 0 0 1.25rem;
+}
+.hero-sub {
+  font-size: 1rem;
+  color: #6b7280;
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 0;
+}
+</style>

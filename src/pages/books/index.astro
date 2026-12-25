@@ -1,0 +1,54 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import BooksPage from "./BooksPage.vue";
+---
+
+<Layout title="& Books — Beeyond The Pages">
+  <!-- Page Hero -->
+  <div class="books-hero">
+    <div class="wrapper">
+      <small class="hero-label">COLLECTION</small>
+      <h1 class="hero-title">& Books</h1>
+      <p class="hero-sub">
+        Curated reads that stay with you long after the last page.
+      </p>
+    </div>
+  </div>
+
+  <!-- Books Content -->
+  <main>
+    <div class="wrapper">
+      <BooksPage client:load />
+    </div>
+  </main>
+</Layout>
+
+<style>
+.books-hero {
+  padding-top: 7rem;
+  padding-bottom: 3rem;
+  background: linear-gradient(to bottom, #f9f8f5, #ffffff);
+  border-bottom: 1px solid #e5e7eb;
+}
+.hero-label {
+  display: block;
+  font-size: 0.6rem;
+  font-family: monospace;
+  letter-spacing: 0.16em;
+  color: #6366f1;
+  margin-bottom: 1rem;
+}
+.hero-title {
+  font-size: clamp(3.5rem, 10vw, 7rem);
+  line-height: 1;
+  color: #111827;
+  margin: 0 0 1.25rem;
+}
+.hero-sub {
+  font-size: 1rem;
+  color: #6b7280;
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 0;
+}
+</style>

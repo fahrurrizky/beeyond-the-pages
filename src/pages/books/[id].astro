@@ -1,0 +1,61 @@
+---
+import Layout from "../../layouts/Layout.astro";
+// @ts-ignore
+import BookDetail from "./BookDetail.vue";
+import booksData from "../../../public/data/books.json";
+
+export const getStaticPaths = () => {
+  return booksData.map((book) => ({
+    params: { id: book.id },
+    props: { book, allBooks: booksData },
+  }));
+};
+
+const { book, allBooks } = Astro.props;
+
+// Related: same category first (excluding current), then fill from others
+const related = [
+  ...allBooks.filter((b) => b.category === book.category && b.id !== book.id),
+  ...allBooks.filter((b) => b.category !== book.category),
+].slice(0, 8);
+---
+
+<Layout title={`${book.title} — Beeyond The Pages`}>
+  <div class="detail-wrapper">
+    <div class="wrapper">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a href="/books">← Back to Books</a>
+        <span class="sep">/</span>
+        <span>{book.title}</span>
+      </nav>
+
+      <BookDetail book={book} relatedBooks={related} client:load />
+    </div>
+  </div>
+</Layout>
+
+<style>
+.detail-wrapper {
+  padding-top: 6rem;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.65rem;
+  font-family: monospace;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+.breadcrumb a {
+  color: #6b7280;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.breadcrumb a:hover { opacity: 0.6; }
+.sep { color: #d1d5db; }
+</style>

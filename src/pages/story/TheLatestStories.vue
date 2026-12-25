@@ -87,7 +87,7 @@ onUnmounted(() => {
       </template>
       <img
         v-if="!status"
-        src="/public/icon/bee.gif"
+        src="/icon/bee.gif"
         alt="Bee"
         class="absolute top-1/2 left-1/1.5 lg:left-1/1.8 transform -translate-x-1/2 -translate-y-1/2 w-30 h-30"
       />
@@ -116,7 +116,7 @@ onUnmounted(() => {
                 </p>
               </div>
               <!-- judul -->
-              <a :href="`/detail/${data.id}`" class="hover-title">
+              <a :href="`/story/${data.id}`" class="hover-title">
                 <h2 class="project-title mb-0 lg:mb-2 right-title">
                   {{ data.title }}
                 </h2>

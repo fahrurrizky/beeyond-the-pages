@@ -4,20 +4,12 @@ import { ref, onMounted, onUnmounted } from "vue";
 const blogContent = ref("");
 const toolbar = ref(null);
 const isBigFont = ref(false);
-const isLinkPopoverVisible = ref(false);
-const linkInput = ref(null);
-const linkText = ref("");
-const hoveredLink = ref(""); // untuk menyimpan link yang di-hover
-const tooltip = ref(null);
 const toolbarButtons = ref(null);
-const linkPopover = ref(null);
 const selectedRange = ref(null);
 
 onMounted(() => {
   const contentEditable = document.getElementById("editor");
   toolbarButtons.value = document.getElementById("toolbar-buttons");
-  linkPopover.value = document.getElementById("link-popover");
-  tooltip.value = document.getElementById("link-tooltip");
 
   contentEditable.addEventListener("paste", (event) => {
     // Mengambil data dari clipboard
@@ -57,28 +49,13 @@ onMounted(() => {
   document.addEventListener("click", (event) => {
     // Cek apakah klik terjadi di dalam toolbar
     const isToolbarClick = toolbar.value && toolbar.value.contains(event.target);
-    
+
     // Cek apakah klik terjadi di editor
     const isEditorClick = event.target === contentEditable;
-    
+
     // Hanya sembunyikan toolbar jika klik di luar toolbar dan editor
     if (!isToolbarClick && !isEditorClick) {
       hideToolbar();
-      hideLinkPopover();
-    }
-  });
-
-  // Event listener untuk hover pada link di dalam editor
-  contentEditable.addEventListener("mouseover", (event) => {
-    if (event.target.tagName === "A") {
-      hoveredLink.value = event.target.href;
-      showLinkTooltip(event.target);
-    }
-  });
-
-  contentEditable.addEventListener("mouseout", (event) => {
-    if (event.target.tagName === "A") {
-      hideLinkTooltip();
     }
   });
 });
@@ -86,22 +63,15 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener("selectionchange", checkSelection);
   document.removeEventListener("click", hideToolbar);
-  const contentEditable = document.getElementById("editor");
-  if (contentEditable) {
-    contentEditable.removeEventListener("mouseover");
-    contentEditable.removeEventListener("mouseout");
-  }
 });
 
 const checkSelection = () => {
   const selection = window.getSelection();
   if (!selection.rangeCount || selection.isCollapsed) {
-    if (!isLinkPopoverVisible.value) {
-      hideToolbar();
-    }
+    hideToolbar();
   } else {
     showToolbar();
-    // Simpan range yang dipilih untuk digunakan nanti saat menambahkan link
+    // Simpan range yang dipilih untuk digunakan nanti
     selectedRange.value = selection.getRangeAt(0);
   }
 };
@@ -118,10 +88,12 @@ const showToolbar = () => {
   const toolbarWidth = toolbar.value.offsetWidth || 100;
   const toolbarHeight = toolbar.value.offsetHeight || 40;
 
-  let leftPosition = rect.left + window.scrollX + rect.width / 2 - toolbarWidth / 2 - 60;
+  let leftPosition =
+    rect.left + window.scrollX + rect.width / 2 - toolbarWidth / 2 - 60;
 
   if (window.innerWidth <= 768) {
-    leftPosition = rect.left + window.scrollX + rect.width / 2 - toolbarWidth / 2 + 60;
+    leftPosition =
+      rect.left + window.scrollX + rect.width / 2 - toolbarWidth / 2 + 60;
   }
 
   toolbar.value.style.top = `${rect.top + window.scrollY - toolbarHeight - 70}px`;
@@ -130,12 +102,7 @@ const showToolbar = () => {
   toolbar.value.classList.remove("invisible");
   toolbar.value.classList.add("opacity-100");
   
-  // Tentukan mana yang harus ditampilkan berdasarkan mode
-  if (isLinkPopoverVisible.value) {
-    showLinkPopover();
-  } else {
-    showToolbarButtons();
-  }
+  showToolbarButtons();
 };
 
 const hideToolbar = () => {
@@ -147,82 +114,8 @@ const hideToolbar = () => {
 
 // Fungsi untuk menampilkan tombol toolbar
 const showToolbarButtons = () => {
-  if (toolbarButtons.value && linkPopover.value) {
+  if (toolbarButtons.value) {
     toolbarButtons.value.style.display = "flex";
-    linkPopover.value.style.display = "none";
-  }
-};
-
-// Fungsi untuk menampilkan input link
-const showLinkPopover = () => {
-  if (toolbarButtons.value && linkPopover.value) {
-    toolbarButtons.value.style.display = "none";
-    linkPopover.value.style.display = "block";
-  }
-};
-
-const addLink = () => {
-  isLinkPopoverVisible.value = true;
-  showLinkPopover();
-  
-  // Fokus ke input link
-  setTimeout(() => {
-    if (linkInput.value) {
-      linkInput.value.focus();
-    }
-  }, 100);
-};
-
-const hideLinkPopover = () => {
-  // Jika ada teks di input dan ada range yang dipilih, tambahkan link
-  if (linkText.value && selectedRange.value) {
-    applyLink();
-  }
-  
-  isLinkPopoverVisible.value = false;
-  showToolbarButtons();
-  linkText.value = ""; // Reset input link
-};
-
-const applyLink = () => {
-  try {
-    // Pilih kembali range yang disimpan
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(selectedRange.value);
-
-    // Terapkan link dengan execCommand
-    document.execCommand("createLink", false, linkText.value);
-    
-    // Tambahkan style pada link
-    const links = document.querySelectorAll("#editor a");
-    links.forEach(link => {
-      link.style.textDecoration = "underline";
-      link.style.color = "#3366CC";
-      link.setAttribute("title", link.href);
-    });
-  } catch (error) {
-    console.error("Error applying link:", error);
-  }
-};
-
-const showLinkTooltip = (linkElement) => {
-  if (!tooltip.value) return;
-  
-  const rect = linkElement.getBoundingClientRect();
-  
-  tooltip.value.textContent = linkElement.href;
-  tooltip.value.style.top = `${rect.bottom + window.scrollY + 5}px`;
-  tooltip.value.style.left = `${rect.left + window.scrollX}px`;
-  
-  tooltip.value.classList.remove("invisible");
-  tooltip.value.classList.add("opacity-100");
-};
-
-const hideLinkTooltip = () => {
-  if (tooltip.value) {
-    tooltip.value.classList.add("invisible");
-    tooltip.value.classList.remove("opacity-100");
   }
 };
 
@@ -245,9 +138,7 @@ const formatText = (command) => {
 
 <template>
   <!-- Navbar - Share Story -->
-  <nav
-    class="fixed top-0 right-0 left-0 bg-white mx-0 w-full z-90"
-  >
+  <nav class="fixed top-0 right-0 left-0 bg-white mx-0 w-full z-90">
     <div
       class="flex py-2 items-center justify-between lg:border-x-1 border-gray-200 pl-3 pr-5 wrapper mx-auto"
     >
@@ -268,15 +159,11 @@ const formatText = (command) => {
       <!-- Profile and Notification Icons -->
       <ul class="grid grid-auto-flow-col items-center gap-5 relative">
         <li class="grid-col-[span_1] block group relative">
-          <button 
+          <button
             class="cursor-pointer relative transition-all duration-300 transform hover:scale-105 hover:rotate-6"
             onclick="onPublihstory()"
           >
-            <img
-              src="/public/icon/publish.svg"
-              alt="Publish"
-              class="w-9 h-9"
-            />
+            <img src="/public/icon/publish.svg" alt="Publish" class="w-9 h-9" />
             <span
               class="absolute top-9 transform -translate-x-1/2,1 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap"
             >
@@ -332,32 +219,22 @@ const formatText = (command) => {
       class="mt-4 text-gray-700 w-full min-h-screen outline-none p-2 placeholder"
       data-placeholder="Write your story, make impactful words."
     ></div>
-    
+
     <!-- Toolbar popover -->
-    <div ref="toolbar" id="popover-default" role="tooltip" class="absolute z-10 invisible inline-block w-45 lg:w-50 text-4 lg:text-5 transition-opacity duration-300 bg-black border border-white rounded-lg shadow-xs opacity-0">
+    <div
+      ref="toolbar"
+      id="popover-default"
+      role="tooltip"
+      class="absolute z-10 invisible inline-block w-30 lg:w-35 text-4 lg:text-5 transition-opacity duration-300 bg-black border border-white rounded-lg shadow-xs opacity-0"
+    >
       <!-- Tombol-tombol toolbar -->
       <div ref="toolbarButtons" id="toolbar-buttons" class="flex flex-row px-3 py-2 text-white justify-between">
         <button @click="formatText('big')" class="relative transition-all duration-300 transform hover:scale-105 hover:rotate-16"><h2>T</h2></button>
         <button @click="formatText('bold')" class="relative transition-all duration-300 transform hover:scale-105 hover:rotate-16"><h2 class="font-bold">B</h2></button>
         <button @click="formatText('underline')" class="relative transition-all duration-300 transform hover:scale-105 hover:rotate-16"><h2 class="underline">U</h2></button>
         <button @click="formatText('italic')" class="relative transition-all duration-300 transform hover:scale-105 hover:rotate-16"><h2 class="italic">I</h2></button>
-        <button @click="addLink" class="relative transition-all duration-300 transform hover:scale-105 hover:rotate-16"><img src="/public/icon/icons-link.ico" alt="link" class="w-3 lg:w-4 h-3 lg:h-4"/></button>
       </div>
-      
-      <!-- Link Popover - ini akan tersembunyi secara default -->
-      <div ref="linkPopover" id="link-popover" style="display: none;" class="px-3 py-2 text-white w-45 lg:w-50">
-        <div class="flex flex-row justify-center w-full">
-          <input ref="linkInput" v-model="linkText" type="text" class="font-sprat bg-transparent text-sm focus:outline-none focus:ring-0 focus:ring-transparent" placeholder="Paste or type a link here" @click.stop />
-          <button class="ml-2 lg:ml-5 text-md self-center relative transition-all duration-300 transform hover:scale-105 hover:rotate-16" @click.stop="hideLinkPopover">x</button>
-        </div>
-      </div>
-      
       <div data-popper-arrow></div>
-    </div>
-    
-    <!-- Link Tooltip yang akan muncul saat hover pada link -->
-    <div id="link-tooltip" ref="tooltip" class="absolute z-20 invisible bg-black text-white text-xs p-2 rounded transition-opacity duration-300 opacity-0">
-      {{ hoveredLink }}
     </div>
   </div>
 </template>

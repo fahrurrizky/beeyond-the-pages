@@ -1,0 +1,67 @@
+---
+import Layout from "../../layouts/Layout.astro";
+// @ts-ignore
+import StoryDetail from "./StoryDetail.vue";
+import storiesData from "../../../public/data/stories.json";
+
+export const getStaticPaths = () => {
+  return storiesData.map((story) => ({
+    params: { id: story.id },
+    props: { story, allStories: storiesData },
+  }));
+};
+
+const { story, allStories } = Astro.props;
+
+// Related: same category first (excluding current), then fill from others
+const related = [
+  ...allStories.filter((s) => s.category === story.category && s.id !== story.id),
+  ...allStories.filter((s) => s.category !== story.category && s.id !== story.id),
+].slice(0, 6);
+---
+
+<Layout title={`${story.title} — Beeyond The Pages`}>
+  <div class="detail-wrapper">
+    <div class="wrapper">
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb">
+        <a href="/">Home</a>
+        <span class="sep">/</span>
+        {story.category && (
+          <>
+            <a href={`/${story.category.toLowerCase()}`}>{story.category}</a>
+            <span class="sep">/</span>
+          </>
+        )}
+        <span>{story.title}</span>
+      </nav>
+
+      <StoryDetail story={story} relatedStories={related} client:load />
+    </div>
+  </div>
+</Layout>
+
+<style>
+.detail-wrapper {
+  padding-top: 6rem;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.65rem;
+  font-family: monospace;
+  letter-spacing: 0.06em;
+  color: #9ca3af;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+.breadcrumb a {
+  color: #6b7280;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+.breadcrumb a:hover { opacity: 0.6; }
+.sep { color: #d1d5db; }
+</style>

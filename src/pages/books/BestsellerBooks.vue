@@ -88,13 +88,13 @@ onMounted(async () => {
         </ContaintLoader>
         <img
           v-if="!status"
-          src="/public/icon/bee.gif"
+          src="/icon/bee.gif"
           alt="Bee"
           class="absolute top-1/2 left-1/1.5 lg:left-1/1.8 transform -translate-x-1/2 -translate-y-1/2 w-30 h-30"
         />
         <!-- loader -->
         <template v-else>
-          <a :href="`/detail/${data.id}`" class="hover-image block w-full">
+          <a :href="`/story/${data.id}`" class="hover-image block w-full">
             <img
               :src="data.img"
               alt="Bee"
